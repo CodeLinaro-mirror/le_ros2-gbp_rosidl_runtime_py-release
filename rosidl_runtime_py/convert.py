@@ -18,6 +18,7 @@ import sys
 from typing import Any
 
 import numpy
+from rosidl_buffer import Buffer as _RosidlBuffer
 import rosidl_parser.definition
 import yaml
 
@@ -81,6 +82,7 @@ def message_to_yaml(
         This does not truncate the list of message fields.
     :param no_arr: Exclude array fields of the message.
     :param no_str: Exclude string fields of the message.
+    :param flow_style: Whether to use block style or flow style; defaults to block style.
     :returns: A YAML string representation of the input ROS message.
     """
     global __yaml_representer_registered
@@ -115,9 +117,16 @@ def message_to_csv(
     :returns: A string of comma-separated values representing the input message.
     """
     def to_string(val, field_type=None):
-        nonlocal truncate_length, no_arr, no_str
         r = ''
-        if any(isinstance(val, t) for t in [list, tuple, array.array, numpy.ndarray]):
+        if isinstance(val, _RosidlBuffer):
+            if no_arr and field_type is not None:
+                r = __abbreviate_array_info(val, field_type)
+            else:
+                values = val.to_bytes()
+                r = ','.join(str(v) for v in values[:truncate_length])
+                if truncate_length is not None and len(values) > truncate_length:
+                    r += ',...'
+        elif any(isinstance(val, t) for t in [list, tuple, array.array, numpy.ndarray]):
             if no_arr is True and field_type is not None:
                 r = __abbreviate_array_info(val, field_type)
             else:
@@ -144,8 +153,11 @@ def message_to_csv(
         return r
     result = ''
 
-    # We rely on __slots__ retaining the order of the fields in the .msg file.
-    for field_name, field_type in zip(msg.__slots__, msg.SLOT_TYPES):
+    # The get_fields_and_field_types() method returns a map of field_names to stringified versions
+    # of the field types. But here we want the "rosidl_parser.definition" types, so we zip the
+    # field names together with SLOT_TYPES. The length of these two is guaranteed to be the same
+    # length by the Python code generator.
+    for field_name, field_type in zip(msg.get_fields_and_field_types().keys(), msg.SLOT_TYPES):
         value = getattr(msg, field_name)
 
         if result:
@@ -177,15 +189,16 @@ def message_to_ordereddict(
     """
     d = OrderedDict()
 
-    # We rely on __slots__ retaining the order of the fields in the .msg file.
-    for field_name, field_type in zip(msg.__slots__, msg.SLOT_TYPES):
+    # The get_fields_and_field_types() method returns a map of field_names to stringified versions
+    # of the field types. But here we want the "rosidl_parser.definition" types, so we zip the
+    # field names together with SLOT_TYPES. The length of these two is guaranteed to be the same
+    # length by the Python code generator.
+    for field_name, field_type in zip(msg.get_fields_and_field_types().keys(), msg.SLOT_TYPES):
         value = getattr(msg, field_name, None)
-
         value = _convert_value(
             value, field_type=field_type,
             truncate_length=truncate_length, no_arr=no_arr, no_str=no_str)
-        # Remove leading underscore from field name
-        d[field_name[1:]] = value
+        d[field_name] = value
     return d
 
 
@@ -208,6 +221,14 @@ def _convert_value(
             value = '<string length: <{0}>>'.format(len(value))
         elif truncate_length is not None and len(value) > truncate_length:
             value = value[:truncate_length] + '...'
+    elif isinstance(value, _RosidlBuffer):
+        if no_arr and field_type is not None:
+            value = __abbreviate_array_info(value, field_type)
+        else:
+            bytestring = value.to_bytes()
+            value = [int(v) for v in bytestring[:truncate_length]]
+            if truncate_length is not None and len(bytestring) > truncate_length:
+                value += ['...']
     elif isinstance(value, (list, tuple, array.array, numpy.ndarray)):
         # Since arrays and ndarrays can't contain mixed types convert to list
         typename = tuple if isinstance(value, tuple) else list
@@ -249,4 +270,4 @@ def get_message_slot_types(msg: Any) -> OrderedDict:
     :param msg: The ROS message to get members types from.
     :returns: An OrderedDict with message member names as keys and slot types as values.
     """
-    return OrderedDict(zip([s[1:] for s in msg.__slots__], msg.SLOT_TYPES))
+    return OrderedDict(zip(msg.get_fields_and_field_types().keys(), msg.SLOT_TYPES))

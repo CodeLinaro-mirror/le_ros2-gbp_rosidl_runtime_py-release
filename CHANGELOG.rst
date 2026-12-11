@@ -2,15 +2,76 @@
 Changelog for package rosidl_runtime_py
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.9.4 (2026-11-03)
-------------------
-* Make custom YAML for ordereddict respect flow_style argument (`#45 <https://github.com/ros2/rosidl_runtime_py/issues/45>`_) (`#49 <https://github.com/ros2/rosidl_runtime_py/issues/49>`_)
-* Contributors: mergify[bot]
+0.17.0 (2026-12-11)
+-------------------
+* Remove deprecated nested type support from message import (`#50 <https://github.com/ros2/rosidl_runtime_py/issues/50>`_)
+  Passing an object that contains a `NamespacedType` (e.g., a sequence
+  type) to `import_message_from_namespaced_type()` instead of the
+  `NamespacedType` itself has been deprecated since
+  https://github.com/ros2/rosidl_python/pull/74 (Eloquent).
+* Contributors: Christophe Bedard
 
-0.9.3 (2022-11-07)
-------------------
-* [humble] Backport. Expand timestamps for std_msgs.msg.Header and builtin_interfaces.msg.Time if 'auto' and 'now' are passed as values (`#20 <https://github.com/ros2/rosidl_runtime_py/issues/20>`_)
-* Contributors: Esteve Fernandez
+0.16.1 (2026-11-03)
+-------------------
+* Make custom YAML for ordereddict respect flow_style argument (`#45 <https://github.com/ros2/rosidl_runtime_py/issues/45>`_)
+* Use the SPDX identifier Apache-2.0 in license declarations (`#43 <https://github.com/ros2/rosidl_runtime_py/issues/43>`_)
+* Contributors: Jasper van Brakel, Michael Carroll
+
+0.16.0 (2026-05-05)
+-------------------
+
+0.15.2 (2026-04-09)
+-------------------
+* Add support for rosidl::Buffer in rosidl Python path for rclpy (`#39 <https://github.com/ros2/rosidl_runtime_py/issues/39>`_)
+* Fix flake8 (`#40 <https://github.com/ros2/rosidl_runtime_py/issues/40>`_)
+* Add py.typed to the package (`#37 <https://github.com/ros2/rosidl_runtime_py/issues/37>`_)
+* Contributors: CY Chen, Michael Carlstrom, Vladimir Gerts
+
+0.15.1 (2025-07-29)
+-------------------
+* fix setuptools deprecations (`#35 <https://github.com/ros2/rosidl_runtime_py/issues/35>`_)
+* Contributors: mosfet80
+
+0.15.0 (2025-04-25)
+-------------------
+
+0.14.1 (2025-04-18)
+-------------------
+* Use deepcopy in set_message_fields for safety. (`#34 <https://github.com/ros2/rosidl_runtime_py/issues/34>`_)
+* Remove CODEOWNERS and mirror-rolling-to-master. (`#31 <https://github.com/ros2/rosidl_runtime_py/issues/31>`_)
+* Contributors: Chris Lalancette, Tomoya Fujita
+
+0.14.0 (2024-04-26)
+-------------------
+
+0.13.1 (2024-03-27)
+-------------------
+* Some fixes for modern flake8. (`#25 <https://github.com/ros2/rosidl_runtime_py/issues/25>`_)
+* Contributors: Chris Lalancette
+
+0.13.0 (2023-04-28)
+-------------------
+
+0.12.0 (2023-04-11)
+-------------------
+* Replace the use __slots_\_ for the appropiate API (`#23 <https://github.com/ros2/rosidl_runtime_py/issues/23>`_)
+* fix(typing): `get_interface_packages` returns a dict (`#22 <https://github.com/ros2/rosidl_runtime_py/issues/22>`_)
+* Contributors: Eloy Briceno, 兰陈昕
+
+0.11.1 (2023-02-13)
+-------------------
+* [rolling] Update maintainers - 2022-11-07 (`#21 <https://github.com/ros2/rosidl_runtime_py/issues/21>`_)
+* Contributors: Audrow Nash
+
+0.11.0 (2022-09-13)
+-------------------
+* Expand timestamps for std_msgs.msg.Header and builtin_interfaces.msg.Time if 'auto' and 'now' are passed as values (`#19 <https://github.com/ros2/rosidl_runtime_py/issues/19>`_)
+* Document a missing parameter in message_to_yaml. (`#18 <https://github.com/ros2/rosidl_runtime_py/issues/18>`_)
+* Mirror rolling to master
+* Contributors: Audrow Nash, Chris Lalancette, Esteve Fernandez
+
+0.10.0 (2022-05-04)
+-------------------
 
 0.9.2 (2022-03-28)
 ------------------
