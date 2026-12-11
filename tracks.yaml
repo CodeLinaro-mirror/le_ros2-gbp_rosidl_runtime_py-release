@@ -1,3 +1,4 @@
+release_repo_url: https://github.com/ros2-gbp/rosidl_runtime_py-release.git
 tracks:
   eloquent:
     actions:
